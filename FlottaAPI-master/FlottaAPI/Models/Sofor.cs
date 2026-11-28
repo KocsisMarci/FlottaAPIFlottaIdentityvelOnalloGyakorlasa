@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-
+using System.Text.Json.Serialization;
 namespace FlottaAPI.Models;
 
 public partial class Sofor
@@ -17,5 +17,7 @@ public partial class Sofor
 
     public string Image { get; set; } = null!;
 
+
+    [JsonIgnore]
     public virtual ICollection<Kikuldottjarmu>? Kikuldottjarmus { get; set; } = new List<Kikuldottjarmu>();
 }

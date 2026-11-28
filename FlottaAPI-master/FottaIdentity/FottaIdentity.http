@@ -1,0 +1,6 @@
+@FottaIdentity_HostAddress = http://localhost:5188
+
+GET {{FottaIdentity_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

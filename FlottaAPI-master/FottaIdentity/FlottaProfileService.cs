@@ -4,16 +4,15 @@ using Duende.IdentityServer.Services;
 using FlottaAPI.Models;
 using System.Security.Claims;
 
-namespace FlottaIdentity
+namespace FottaIdentity
 {
-    public class FlottaProfileService:IProfileService
+    public class FlottaProfileService :IProfileService
     {
         FlottaContext _context;
 
         public FlottaProfileService(FlottaContext context) {
             _context = context;
         }
-
 
         public async Task GetProfileDataAsync(ProfileDataRequestContext context)
         {

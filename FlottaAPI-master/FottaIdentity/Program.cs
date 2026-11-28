@@ -1,7 +1,5 @@
 
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-
-namespace FlottaIdentity
+namespace FottaIdentity
 {
     public class Program
     {
@@ -9,21 +7,10 @@ namespace FlottaIdentity
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Szolgáltatások regisztrálása
+            // Szolgáltatások
             builder.Services.AddControllers();
-            builder.Services.AddOpenApi();
             builder.Services.AddEndpointsApiExplorer();
-
-            // JWT Authentication
-            builder.Services.AddAuthentication("Bearer")
-                .AddJwtBearer("Bearer", options =>
-                {
-                    options.Authority = "http://localhost:5000";
-                    options.RequireHttpsMetadata = false;
-                    options.TokenValidationParameters.ValidateAudience = false;
-                });
-
-            builder.Services.AddAuthorization();
+            builder.Services.AddOpenApi();
 
             // IdentityServer
             builder.Services.AddIdentityServer()
@@ -34,24 +21,16 @@ namespace FlottaIdentity
                 .AddProfileService<FlottaProfileService>()
                 .AddDeveloperSigningCredential();
 
-            // Alkalmazás létrehozása
+            // Alkalmazás felépítése
             var app = builder.Build();
 
-            // HTTP pipeline
+            // Middleware
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
-
-                app.UseSwaggerUI(options =>
-                    options.SwaggerEndpoint("/openapi/v1.json", "v1"));
             }
 
-            app.UseHttpsRedirection();
-
             app.UseIdentityServer();
-
-            app.UseAuthentication();
-            app.UseAuthorization();
 
             app.MapControllers();
 

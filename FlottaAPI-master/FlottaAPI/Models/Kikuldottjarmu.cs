@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-
+using System.Text.Json.Serialization;
 namespace FlottaAPI.Models;
 
 public partial class Kikuldottjarmu
@@ -13,9 +13,14 @@ public partial class Kikuldottjarmu
 
     public int Sofor { get; set; }
 
-    public virtual Gepjarmu? Gepjarmu { get; set; } = null!;
 
+    [JsonIgnore]
+    public virtual Gepjarmu? Gepjarmu { get; set; } = null!;
+    
+    [JsonIgnore]
     public virtual Kikuldete? Kikuldetes { get; set; } = null!;
 
+
+    [JsonIgnore]
     public virtual Sofor? SoforNavigation { get; set; } = null!;
 }
