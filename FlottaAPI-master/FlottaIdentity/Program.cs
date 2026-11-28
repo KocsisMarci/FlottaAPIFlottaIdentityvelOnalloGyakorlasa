@@ -1,4 +1,6 @@
 
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+
 namespace FlottaIdentity
 {
     public class Program
@@ -7,24 +9,49 @@ namespace FlottaIdentity
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
-
+            // Szolgáltatások regisztrálása
             builder.Services.AddControllers();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
+            builder.Services.AddEndpointsApiExplorer();
 
+            // JWT Authentication
+            builder.Services.AddAuthentication("Bearer")
+                .AddJwtBearer("Bearer", options =>
+                {
+                    options.Authority = "http://localhost:5000";
+                    options.RequireHttpsMetadata = false;
+                    options.TokenValidationParameters.ValidateAudience = false;
+                });
+
+            builder.Services.AddAuthorization();
+
+            // IdentityServer
+            builder.Services.AddIdentityServer()
+                .AddInMemoryIdentityResources(Config.IdentityResources)
+                .AddInMemoryApiScopes(Config.ApiScopes)
+                .AddInMemoryClients(Config.Clients)
+                .AddResourceOwnerValidator<FlottaPasswordValidator>()
+                .AddProfileService<FlottaProfileService>()
+                .AddDeveloperSigningCredential();
+
+            // Alkalmazás létrehozása
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // HTTP pipeline
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
+
+                app.UseSwaggerUI(options =>
+                    options.SwaggerEndpoint("/openapi/v1.json", "v1"));
             }
 
             app.UseHttpsRedirection();
 
-            app.UseAuthorization();
+            app.UseIdentityServer();
 
+            app.UseAuthentication();
+            app.UseAuthorization();
 
             app.MapControllers();
 
